@@ -1,0 +1,25 @@
+sample	batch	shift	timing	experiment	rep	verbose	drug	dose
+AbJT1-A1T0	1	EZ	T0	tube	1	t0 no drug	none	0
+AbJT1-B1T0	1	EZ	T0	tube	2	t0 no drug	none	0
+AbJT1-4-2-A1T2	1	AMI	T2	tube	1	amikacin 1.75	amikacin	1.75
+AbJT1-4-2-B1T2	1	AMI	T2	tube	2	amikacin 1.75	amikacin	1.75
+AbJT1-13-1-A1T2	1	CEF	T2	tube	1	cefaclor 72	cefaclor	72
+AbJT1-13-1-B1T2	1	CEF	T2	tube	2	cefaclor 72	cefaclor	72
+AbJT1-25-1-A1T2	1	FOS	T2	tube	1	fosfomycin 32	fosfomycin	32
+AbJT1-25-1-B1T2	1	FOS	T2	tube	2	fosfomycin 32	fosfomycin	32
+AbJT1-32-2-A1T2	1	MCL	T2	tube	1	mecillinam 25	mecillinam	25
+AbJT1-32-2-B1T2	1	MCL	T2	tube	2	mecillinam 25	mecillinam	25
+AbJT1-41-1-A1T2	1	PMX	T2	tube	1	polymyxin b 1	polymyxin b 	1
+AbJT1-41-1-B1T2	1	PMX	T2	tube	2	polymyxin b 1	polymyxin b 	1
+AbJT1-51-2-A1T1	1	TET	T2	tube	1	tetracycline 0.5	tetracycline	0.5
+AbJT1-51-2-B1T1	1	TET	T2	tube	2	tetracycline 0.5	tetracycline	0.5
+AbJT1-0-A1T2	1	no_ab	T2	tube	1	no drug	none	0
+AbJT1-0-B1T2	1	no_ab	T2	tube	2	no drug	none	0
+AbJT11-A1T0	11	EZ	T0	tube	1	t0 no drug	none	0
+AbJT11-B1T0	11	EZ	T0	tube	2	t0 no drug	none	0
+AbJT11-20-5-A1T2	11	COL	T2	tube	1	colistin 1.25	colistin	1.25
+AbJT11-20-5-B1T2	11	COL	T2	tube	2	colistin 1.25	colistin	1.25
+AbJT11-204-1-A1T2	11	MIN	T2	tube	1	minocycline 0.03125	minocycline	0.03125
+AbJT11-204-1-B1T2	11	MIN	T2	tube	2	minocycline 0.03125	minocycline	0.03125
+AbJT11-0-A1T2	11	no_ab	T2	tube	1	no drug	none	0
+AbJT11-0-B1T2	11	no_ab	T2	tube	2	no drug	none	0
