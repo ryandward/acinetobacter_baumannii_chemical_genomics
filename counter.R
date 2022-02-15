@@ -222,8 +222,8 @@ data_contrast <- makeContrasts(contrasts = contrast_levels, levels = data_permut
 
 ########################
 
-results_FDR <- aba_key[, .(genes = unique(spacer))]
-results_LFC <- aba_key[, .(genes = unique(spacer))]
+results_FDR <- aba_genome[, .(genes = unique(spacer))]
+results_LFC <- aba_genome[, .(genes = unique(spacer))]
 
 ########################
 
@@ -300,177 +300,181 @@ median_melted_results <-
 
 ################################################################################
 
+median_melted_results <- curated_names[median_melted_results, on = .(AB19606 == locus_tag)]
+
+################################################################################
+
 setorder(median_melted_results, FDR)
 
 ################################################################################
-
-results_FDR <- aba_genome[results_FDR, on = .(spacer == genes)]
-results_LFC <- aba_genome[results_LFC, on = .(spacer == genes)]
-
-########################
-
-melted_results_FDR <- 
-	data.table::melt(
-		results_FDR, 
-		id.vars = c(
-			"locus_tag",
-			"gene_name",
-			"type",
-			"spacer"),
-		variable.name = "sample", 
-		value.name = "FDR",
-		measure.vars = contrast_levels)
-
-melted_results_LFC <- 
-	data.table::melt(
-		results_LFC, 
-		id.vars = c(
-			"locus_tag",
-			"gene_name",
-			"type",
-			"spacer"),
-		variable.name = "sample", 
-		value.name = "LFC",
-		measure.vars = contrast_levels)
-
-melted_results_LFC[
-	, LFC := melted_results_LFC[
-		i  = type == "control",
-		j  = .(ctrl_medLFC = median(LFC, na.rm = TRUE)),
-		by = .(sample)][
-			i  = .SD, # In this case, .SD is multiple in nature -- it refers to each of these sub-data.tables, one-at-a-time
-			on = .(sample),
-			j  = .(adj_medLFC = LFC - ctrl_medLFC),
-			by = .EACHI]$adj_medLFC]
-
-melted_results <- 
-	melted_results_LFC[
-		melted_results_FDR, 
-		on = .(locus_tag, gene_name, type, spacer, sample)]
-
-melted_results <- melted_results[!is.na(FDR)]
-
-median_melted_results <- 
-	melted_results[
-		, 
-		.(medLFC = median(LFC), 
-			FDR = stouffer(FDR)$p), 
-		by = .(locus_tag, gene_name, type, sample)]
-
-median_melted_results[
-	, medLFC := median_melted_results[
-		i = type == "control",
-		j = .(ctrl_medLFC = median(medLFC)),
-		by = .(sample)][
-			i  = .SD, # In this case, .SD is multiple in nature -- it refers to each of these sub-data.tables, one-at-a-time
-			on = .(sample),
-			j  = .(adj_medLFC = medLFC - ctrl_medLFC),
-			by = .EACHI]$adj_medLFC]
-
-tube_results_LFC <- data.table::dcast(median_melted_results, locus_tag + gene_name + type  ~ sample , value.var = "medLFC")
-tube_results_FDR <- data.table::dcast(median_melted_results, locus_tag + gene_name + type  ~ sample , value.var = "FDR")
-
-tube_results_LFC$gene_name <- NULL
-tube_results_FDR$gene_name <- NULL
-
-
-curated_names <- fread ("curated_names.tsv")
-
-tube_results_LFC <- curated_names[tube_results_LFC, on = .(AB19606 == locus_tag)]
-tube_results_FDR <- curated_names[tube_results_FDR, on = .(AB19606 == locus_tag)]
-
-# fwrite(tube_results_LFC, "jennifer_tube_results_LFC.tsv", sep = "\t")
-# fwrite(tube_results_FDR, "jennifer_tube_results_FDR.tsv", sep = "\t")
-
-################################################################################
-# heatmap of FDR by sample
-
-plot_grid <- cor(tube_results_FDR[, -c(1:8)])
-plot_matrix <- cor(plot_grid)
-
-break_halves <- length(unique(as.vector(plot_matrix)))
-
-breaks <- c(
-	seq(min(plot_matrix), 
-			median(0), 
-			length.out = break_halves)[-break_halves], 
-	seq(median(0), 
-			max(plot_matrix), 
-			length.out = break_halves))
-
-breaks <- breaks[-length(breaks)]
-breaks <- c(breaks, 0.99999999)
-
-plot_colors <- c(
-	colorRampPalette(c("#ba000d", "white"))(break_halves)[-break_halves], 
-	colorRampPalette(c("white", "#007ac1"))(break_halves)[-c(1, break_halves)])
-
-to_plot_title <- paste("R-squared Clustering of FDR")
-
-to_plot <- pheatmap(plot_matrix,
-										col = plot_colors,
-										breaks = breaks,
-										border_color = NA,
-										cellwidth = 20,
-										cellheight = 20,
-										main = to_plot_title,
-										angle_col = 315,
-										cutree_rows = 5,
-										cutree_cols = 5,
-										show_rownames = TRUE,
-										show_colnames = TRUE,
-										clustering_method = "ward.D",
-										clustering_distance_rows = "maximum",
-										clustering_distance_cols = "maximum"
-)
-
-print(to_plot)
-
-################################################################################
-# heatmap of LFC by sample
-
-plot_grid <- cor(tube_results_LFC[, -c(1:8)])
-plot_matrix <- cor(plot_grid)
-
-break_halves <- length(unique(as.vector(plot_matrix)))
-
-breaks <- c(
-	seq(min(plot_matrix), 
-			median(0), 
-			length.out = break_halves)[-break_halves], 
-	seq(median(0), 
-			max(plot_matrix), 
-			length.out = break_halves))
-
-breaks <- breaks[-length(breaks)]
-breaks <- c(breaks, 0.99999999)
-
-plot_colors <- c(
-	colorRampPalette(c("#ba000d", "white"))(break_halves)[-break_halves], 
-	colorRampPalette(c("white", "#007ac1"))(break_halves)[-c(1, break_halves)])
-
-to_plot_title <- paste("R-squared Clustering of LFC")
-
-to_plot <- pheatmap(plot_matrix,
-										col = plot_colors,
-										breaks = breaks,
-										border_color = NA,
-										cellwidth = 20,
-										cellheight = 20,
-										main = to_plot_title,
-										angle_col = 315,
-										cutree_rows = 5,
-										cutree_cols = 5,
-										show_rownames = TRUE,
-										show_colnames = TRUE,
-										clustering_method = "ward.D",
-										clustering_distance_rows = "maximum",
-										clustering_distance_cols = "maximum"
-)
-
-print(to_plot)
-
-#/heatmap
+# 
+# results_FDR <- aba_genome[results_FDR, on = .(spacer == genes)]
+# results_LFC <- aba_genome[results_LFC, on = .(spacer == genes)]
+# 
+# ########################
+# 
+# melted_results_FDR <- 
+# 	data.table::melt(
+# 		results_FDR, 
+# 		id.vars = c(
+# 			"locus_tag",
+# 			"gene_name",
+# 			"type",
+# 			"spacer"),
+# 		variable.name = "sample", 
+# 		value.name = "FDR",
+# 		measure.vars = contrast_levels)
+# 
+# melted_results_LFC <- 
+# 	data.table::melt(
+# 		results_LFC, 
+# 		id.vars = c(
+# 			"locus_tag",
+# 			"gene_name",
+# 			"type",
+# 			"spacer"),
+# 		variable.name = "sample", 
+# 		value.name = "LFC",
+# 		measure.vars = contrast_levels)
+# 
+# melted_results_LFC[
+# 	, LFC := melted_results_LFC[
+# 		i  = type == "control",
+# 		j  = .(ctrl_medLFC = median(LFC, na.rm = TRUE)),
+# 		by = .(sample)][
+# 			i  = .SD, # In this case, .SD is multiple in nature -- it refers to each of these sub-data.tables, one-at-a-time
+# 			on = .(sample),
+# 			j  = .(adj_medLFC = LFC - ctrl_medLFC),
+# 			by = .EACHI]$adj_medLFC]
+# 
+# melted_results <- 
+# 	melted_results_LFC[
+# 		melted_results_FDR, 
+# 		on = .(locus_tag, gene_name, type, spacer, sample)]
+# 
+# melted_results <- melted_results[!is.na(FDR)]
+# 
+# median_melted_results <- 
+# 	melted_results[
+# 		, 
+# 		.(medLFC = median(LFC), 
+# 			FDR = stouffer(FDR)$p), 
+# 		by = .(locus_tag, gene_name, type, sample)]
+# 
+# median_melted_results[
+# 	, medLFC := median_melted_results[
+# 		i = type == "control",
+# 		j = .(ctrl_medLFC = median(medLFC)),
+# 		by = .(sample)][
+# 			i  = .SD, # In this case, .SD is multiple in nature -- it refers to each of these sub-data.tables, one-at-a-time
+# 			on = .(sample),
+# 			j  = .(adj_medLFC = medLFC - ctrl_medLFC),
+# 			by = .EACHI]$adj_medLFC]
+# 
+# tube_results_LFC <- data.table::dcast(median_melted_results, locus_tag + gene_name + type  ~ sample , value.var = "medLFC")
+# tube_results_FDR <- data.table::dcast(median_melted_results, locus_tag + gene_name + type  ~ sample , value.var = "FDR")
+# 
+# tube_results_LFC$gene_name <- NULL
+# tube_results_FDR$gene_name <- NULL
+# 
+# 
+# curated_names <- fread ("curated_names.tsv")
+# 
+# tube_results_LFC <- curated_names[tube_results_LFC, on = .(AB19606 == locus_tag)]
+# tube_results_FDR <- curated_names[tube_results_FDR, on = .(AB19606 == locus_tag)]
+# 
+# # fwrite(tube_results_LFC, "jennifer_tube_results_LFC.tsv", sep = "\t")
+# # fwrite(tube_results_FDR, "jennifer_tube_results_FDR.tsv", sep = "\t")
+# 
+# ################################################################################
+# # heatmap of FDR by sample
+# 
+# plot_grid <- cor(tube_results_FDR[, -c(1:8)])
+# plot_matrix <- cor(plot_grid)
+# 
+# break_halves <- length(unique(as.vector(plot_matrix)))
+# 
+# breaks <- c(
+# 	seq(min(plot_matrix), 
+# 			median(0), 
+# 			length.out = break_halves)[-break_halves], 
+# 	seq(median(0), 
+# 			max(plot_matrix), 
+# 			length.out = break_halves))
+# 
+# breaks <- breaks[-length(breaks)]
+# breaks <- c(breaks, 0.99999999)
+# 
+# plot_colors <- c(
+# 	colorRampPalette(c("#ba000d", "white"))(break_halves)[-break_halves], 
+# 	colorRampPalette(c("white", "#007ac1"))(break_halves)[-c(1, break_halves)])
+# 
+# to_plot_title <- paste("R-squared Clustering of FDR")
+# 
+# to_plot <- pheatmap(plot_matrix,
+# 										col = plot_colors,
+# 										breaks = breaks,
+# 										border_color = NA,
+# 										cellwidth = 20,
+# 										cellheight = 20,
+# 										main = to_plot_title,
+# 										angle_col = 315,
+# 										cutree_rows = 5,
+# 										cutree_cols = 5,
+# 										show_rownames = TRUE,
+# 										show_colnames = TRUE,
+# 										clustering_method = "ward.D",
+# 										clustering_distance_rows = "maximum",
+# 										clustering_distance_cols = "maximum"
+# )
+# 
+# print(to_plot)
+# 
+# ################################################################################
+# # heatmap of LFC by sample
+# 
+# plot_grid <- cor(tube_results_LFC[, -c(1:8)])
+# plot_matrix <- cor(plot_grid)
+# 
+# break_halves <- length(unique(as.vector(plot_matrix)))
+# 
+# breaks <- c(
+# 	seq(min(plot_matrix), 
+# 			median(0), 
+# 			length.out = break_halves)[-break_halves], 
+# 	seq(median(0), 
+# 			max(plot_matrix), 
+# 			length.out = break_halves))
+# 
+# breaks <- breaks[-length(breaks)]
+# breaks <- c(breaks, 0.99999999)
+# 
+# plot_colors <- c(
+# 	colorRampPalette(c("#ba000d", "white"))(break_halves)[-break_halves], 
+# 	colorRampPalette(c("white", "#007ac1"))(break_halves)[-c(1, break_halves)])
+# 
+# to_plot_title <- paste("R-squared Clustering of LFC")
+# 
+# to_plot <- pheatmap(plot_matrix,
+# 										col = plot_colors,
+# 										breaks = breaks,
+# 										border_color = NA,
+# 										cellwidth = 20,
+# 										cellheight = 20,
+# 										main = to_plot_title,
+# 										angle_col = 315,
+# 										cutree_rows = 5,
+# 										cutree_cols = 5,
+# 										show_rownames = TRUE,
+# 										show_colnames = TRUE,
+# 										clustering_method = "ward.D",
+# 										clustering_distance_rows = "maximum",
+# 										clustering_distance_cols = "maximum"
+# )
+# 
+# print(to_plot)
+# 
+# #/heatmap
 ################################################################################
 
 CPM_melted <- melt(
@@ -491,13 +495,13 @@ CPM_melted[, condition := gsub("_[0-9]*$", "", sample)]
 
 ################################################################################
 
-for(i in unique(CPM_melted$sample)){
-	hist(
-		log2(CPM_melted[type == "control" & sample == i]$CPM), 
-		main = i,
-		xlab = "Log[2] CPM",
-		xlim = c(
-			CPM_melted[!is.na(log2(CPM)) & !is.infinite(log2(CPM)), min(log2(CPM))],
-			CPM_melted[!is.na(log2(CPM)) & !is.infinite(log2(CPM)), max(log2(CPM))]),
-	) 
-}
+# for(i in unique(CPM_melted$sample)){
+# 	hist(
+# 		log2(CPM_melted[type == "control" & sample == i]$CPM), 
+# 		main = i,
+# 		xlab = "Log[2] CPM",
+# 		xlim = c(
+# 			CPM_melted[!is.na(log2(CPM)) & !is.infinite(log2(CPM)), min(log2(CPM))],
+# 			CPM_melted[!is.na(log2(CPM)) & !is.infinite(log2(CPM)), max(log2(CPM))]),
+# 	) 
+# }
