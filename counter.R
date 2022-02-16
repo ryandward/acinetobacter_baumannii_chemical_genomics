@@ -146,7 +146,7 @@ plotQLDisp(data_fit)
 
 data_CPM <- cpm(data_y, prior.count = 1)
 
-colnames(data_CPM) <- factor(data_design[,  paste(drug,  timing, batch, rep, sep = "_")])
+colnames(data_CPM) <- factor(data_design[,  paste(drug, timing, batch, rep, sep = "_")])
 
 ################################################################################
 # CPM Heatmap
