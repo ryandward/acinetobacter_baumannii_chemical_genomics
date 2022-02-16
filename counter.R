@@ -1,6 +1,11 @@
 require('pacman');
 
-p_load(clipr, data.table, scales, edgeR, statmod, poolr, pheatmap, svglite, ggplot2, ggrepel, Rtsne, pracma, colourpicker, RColorBrewer)
+p_load(clipr, ggthemr, data.table, scales, edgeR, statmod, poolr, pheatmap, svglite, ggplot2, ggrepel, Rtsne, pracma, colourpicker, RColorBrewer)
+
+
+
+lps_enrichment <- fread("abw00540.txt", header = FALSE, col.names = c("AB030"))
+NADH_enrichment <- fread("CL:850.txt", header = FALSE, col.names = c("AB030"))
 
 curated_names <- fread("curated_names.tsv")
 

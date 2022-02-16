@@ -1,11 +1,6 @@
 source("counter.R")
 
-p_load(ggthemr)
 
-lps_enrichment <- fread("abw00540.txt", header = FALSE, col.names = c("AB030"))
-NADH_enrichment <- fread("CL:850.txt", header = FALSE, col.names = c("AB030"))
-#############################################################################
-# prepare data for volcano plots
 
 to_plot <- median_melted_results[condition == "colistin_T2_11 - none_T2_11"]
 
@@ -32,8 +27,8 @@ plot_object <-
 	xlim(
 		to_plot[, min(medLFC)], to_plot[, max(medLFC)]) +
 	ylim(
-		to_plot[, min(-log10(FDR))], to_plot[, max(-log10(FDR))]) +
-	ggtitle(bquote(italic(Acinetobacter~baumannii) ~ bold(Colistin) ~ t[2])) +
+		to_plot[, min(-log10(FDR))], to_plot[FDR != 0, max(-log10(FDR))]) +
+	ggtitle(bquote(italic(Acinetobacter~baumannii) ~ bold(Minocycline) ~ t[2])) +
 	theme(
 		plot.title = element_text(size = 16),
 		axis.text = element_text(size = 14, color = "black"),
@@ -61,10 +56,6 @@ plot_object <-
 		aes(color = Pathway), size = 2) +
 	xlim(
 		to_plot[type == "mismatch", min(medLFC)], to_plot[type == "mismatch", max(medLFC)]) +
-	ylim(
-		to_plot[type == "mismatch", min(-log10(FDR))], to_plot[type == "mismatch", max(-log10(FDR))]) +
-
-	ggtitle(bquote(italic(Acinetobacter~baumannii) ~ bold(Colistin) ~ t[2]))+
 	theme(
 		plot.title = element_text(size = 16),
 		axis.text = element_text(size = 14, color = "black"),
@@ -72,23 +63,30 @@ plot_object <-
 		legend.text = element_text(size = 14, color = "black"),
 		legend.title = element_text(size = 14, color = "black"),
 		legend.position = "bottom") + 
+	geom_hline(
+		yintercept = 2, 
+		linetype = "dashed", 
+		color = "red") +
+	geom_vline(
+		xintercept = 0, 
+		color = "black",
+		lwd = 1.5) +
 	geom_label_repel(
 		data = to_plot[!is.na(Pathway) & type == "mismatch"],
 		aes(label = gene_name_stylized),
 		size = 5,
+		nudge_y = 1,
+		segment.curvature = -0.1,
+		segment.ncp = 3,
+		segment.angle = 20,
 		box.padding = unit(0.5, "lines"),
 		point.padding = unit(0.5, "lines"),
-		max.iter = 500,
-		max.overlaps = 100,
+		max.iter = 5000,
+		max.overlaps = 25,
 		parse = TRUE) +
-	geom_hline(
-		yintercept = 2, 
-		linetype = "dashed", 
-		color = "red")
+	ggtitle(bquote(italic(Acinetobacter~baumannii) ~ bold(mismatch) ~ "guides in" ~ bold(colistin) ~ t[2]))
 
 
 ggthemr("flat")
 print(plot_object)
 ggthemr_reset()
-
-################################################################################
