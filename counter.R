@@ -250,7 +250,7 @@ melted_results_FDR <-
 	data.table::melt(
 		results_FDR,
 		id.vars = c("genes"),
-		variable.name = "sample",
+		variable.name = "condition",
 		value.name = "FDR",
 		measure.vars = contrast_levels
 	)
@@ -263,7 +263,7 @@ melted_results_LFC <-
 	data.table::melt(
 		results_LFC,
 		id.vars = c("genes"),
-		variable.name = "sample",
+		variable.name = "condition",
 		value.name = "LFC",
 		measure.vars = contrast_levels
 	)
@@ -273,7 +273,7 @@ melted_results_LFC <-
 melted_results <-
 	melted_results_LFC[
 		melted_results_FDR,
-		on = .(genes, sample)]
+		on = .(genes, condition)]
 
 melted_results <- melted_results[!is.na(FDR)]
 
@@ -284,9 +284,9 @@ melted_results[
 	, LFC := melted_results[
 		i  = type == "control",
 		j  = .(ctrl_medLFC = median(LFC, na.rm = TRUE)),
-		by = .(sample)][
+		by = .(condition)][
 			i  = .SD,
-			on = .(sample),
+			on = .(condition),
 			j  = .(adj_medLFC = LFC - ctrl_medLFC),
 			by = .EACHI]$adj_medLFC]
 
@@ -296,7 +296,7 @@ median_melted_results <-
 	melted_results[, .(
 		medLFC = median(LFC),
 		FDR = stouffer(FDR)$p),
-		by = .(locus_tag, gene_name, type, sample)]
+		by = .(locus_tag, gene_name, type, condition)]
 
 ################################################################################
 
@@ -321,7 +321,7 @@ setorder(median_melted_results, FDR)
 # 			"gene_name",
 # 			"type",
 # 			"spacer"),
-# 		variable.name = "sample", 
+# 		variable.name = "condition", 
 # 		value.name = "FDR",
 # 		measure.vars = contrast_levels)
 # 
@@ -333,7 +333,7 @@ setorder(median_melted_results, FDR)
 # 			"gene_name",
 # 			"type",
 # 			"spacer"),
-# 		variable.name = "sample", 
+# 		variable.name = "condition", 
 # 		value.name = "LFC",
 # 		measure.vars = contrast_levels)
 # 
@@ -341,16 +341,16 @@ setorder(median_melted_results, FDR)
 # 	, LFC := melted_results_LFC[
 # 		i  = type == "control",
 # 		j  = .(ctrl_medLFC = median(LFC, na.rm = TRUE)),
-# 		by = .(sample)][
+# 		by = .(condition)][
 # 			i  = .SD, # In this case, .SD is multiple in nature -- it refers to each of these sub-data.tables, one-at-a-time
-# 			on = .(sample),
+# 			on = .(condition),
 # 			j  = .(adj_medLFC = LFC - ctrl_medLFC),
 # 			by = .EACHI]$adj_medLFC]
 # 
 # melted_results <- 
 # 	melted_results_LFC[
 # 		melted_results_FDR, 
-# 		on = .(locus_tag, gene_name, type, spacer, sample)]
+# 		on = .(locus_tag, gene_name, type, spacer, condition)]
 # 
 # melted_results <- melted_results[!is.na(FDR)]
 # 
@@ -359,20 +359,20 @@ setorder(median_melted_results, FDR)
 # 		, 
 # 		.(medLFC = median(LFC), 
 # 			FDR = stouffer(FDR)$p), 
-# 		by = .(locus_tag, gene_name, type, sample)]
+# 		by = .(locus_tag, gene_name, type, condition)]
 # 
 # median_melted_results[
 # 	, medLFC := median_melted_results[
 # 		i = type == "control",
 # 		j = .(ctrl_medLFC = median(medLFC)),
-# 		by = .(sample)][
+# 		by = .(condition)][
 # 			i  = .SD, # In this case, .SD is multiple in nature -- it refers to each of these sub-data.tables, one-at-a-time
-# 			on = .(sample),
+# 			on = .(condition),
 # 			j  = .(adj_medLFC = medLFC - ctrl_medLFC),
 # 			by = .EACHI]$adj_medLFC]
 # 
-# tube_results_LFC <- data.table::dcast(median_melted_results, locus_tag + gene_name + type  ~ sample , value.var = "medLFC")
-# tube_results_FDR <- data.table::dcast(median_melted_results, locus_tag + gene_name + type  ~ sample , value.var = "FDR")
+# tube_results_LFC <- data.table::dcast(median_melted_results, locus_tag + gene_name + type  ~ condition , value.var = "medLFC")
+# tube_results_FDR <- data.table::dcast(median_melted_results, locus_tag + gene_name + type  ~ condition , value.var = "FDR")
 # 
 # tube_results_LFC$gene_name <- NULL
 # tube_results_FDR$gene_name <- NULL
@@ -387,7 +387,7 @@ setorder(median_melted_results, FDR)
 # # fwrite(tube_results_FDR, "jennifer_tube_results_FDR.tsv", sep = "\t")
 # 
 # ################################################################################
-# # heatmap of FDR by sample
+# # heatmap of FDR by condition
 # 
 # plot_grid <- cor(tube_results_FDR[, -c(1:8)])
 # plot_matrix <- cor(plot_grid)
@@ -431,7 +431,7 @@ setorder(median_melted_results, FDR)
 # print(to_plot)
 # 
 # ################################################################################
-# # heatmap of LFC by sample
+# # heatmap of LFC by condition
 # 
 # plot_grid <- cor(tube_results_LFC[, -c(1:8)])
 # plot_matrix <- cor(plot_grid)
@@ -505,3 +505,8 @@ CPM_melted[, condition := gsub("_[0-9]*$", "", sample)]
 # 			CPM_melted[!is.na(log2(CPM)) & !is.infinite(log2(CPM)), max(log2(CPM))]),
 # 	) 
 # }
+
+
+median_melted_results[!STRING_names %like% "IX87" & !STRING_names %like% "AIL", gene_name_stylized := paste0("italic('", STRING_names, "')")]
+median_melted_results[STRING_names %like% "IX87" | STRING_names %like% "AIL", gene_name_stylized := paste0("bold('", STRING_names, "')")]
+median_melted_results[type == "control", gene_name_stylized := paste0("bold('", "control", "')")]

@@ -10,7 +10,7 @@ p_load(pracma, data.table, ggplot2, ggthemr)
 # cross-join between unique samples and the unique groups of spacers
 # i.e. samples of grouped /x c(controls, knockdowns)
 
-condition_densities <- 
+sample_densities <- 
 	data.table(
 		merge(
 			CPM_melted[, unique(sample)], 
@@ -19,21 +19,21 @@ condition_densities <-
 # the results of a crossjoin are called x and y
 # change the names x and y to something more meaningful
 
-setnames(condition_densities, c("x", "y"), c("sample", "type"))
+setnames(sample_densities, c("x", "y"), c("sample", "type"))
 
 # !! coincidentally, crossjoins give x and y columns and so do density plots
 # !! the two groups of x and y columns are COMPLETELY unrelated
 # generate NAs in x and y column to create a prototype table
 
-condition_densities[, `:=`(x = NA, y = NA)]
+sample_densities[, `:=`(x = NA, y = NA)]
 
 ########################################################################################
 # quick, thorough, but complex method to generate density plots from all samples 
 # run through every "sample" to generate a points for a density plot
 
-for (i in condition_densities[, unique(sample)]) {
+for (i in sample_densities[, unique(sample)]) {
 	
-	for (j in condition_densities[sample == i, unique(`type`)]) {
+	for (j in sample_densities[sample == i, unique(`type`)]) {
 		
 		condition__ <- CPM_melted[sample == i, unique(condition)]
 		
@@ -44,23 +44,23 @@ for (i in condition_densities[, unique(sample)]) {
 		
 		density__ <- data.table(sample = i, type = j, x = density__$x, y = density__$y)
 		
-		condition_densities <- merge(condition_densities, density__, all.y = TRUE, all.x = TRUE)
+		sample_densities <- merge(sample_densities, density__, all.y = TRUE, all.x = TRUE)
 		
 		rm(density__)
 		rm(condition__)
 	}
 }
 
-condition_densities <- condition_densities[complete.cases(condition_densities)]
+sample_densities <- sample_densities[complete.cases(sample_densities)]
 
-condition_densities <- 
-	condition_densities[CPM_melted[, .(
+sample_densities <- 
+	sample_densities[CPM_melted[, .(
 		condition = unique(condition)),
 		by = .(sample)], 
 		on = .(sample)]
 
-condition_densities_summary <- 
-	condition_densities[
+condition_densities <- 
+	sample_densities[
 		!is.na(condition), 
 		.(
 			mean_Y = mean(y),
@@ -71,31 +71,31 @@ condition_densities_summary <-
 
 # create a data.table summarizing the samples across conditions
 
-condition_densities_summary[is.nan(sd_Y), `:=`(sd_Y = 0, sem_Y = 0)]
+condition_densities[is.nan(sd_Y), `:=`(sd_Y = 0, sem_Y = 0)]
 
-condition_densities_summary$CI_lower <- condition_densities_summary$mean_Y + qt((1 - confidence)/2, df = condition_densities_summary$N - 1)*condition_densities_summary$sem_Y
+condition_densities$CI_lower <- condition_densities$mean_Y + qt((1 - confidence)/2, df = condition_densities$N - 1)*condition_densities$sem_Y
 
-condition_densities_summary$CI_upper <- condition_densities_summary$mean_Y - qt((1 - confidence)/2, df = condition_densities_summary$N - 1)*condition_densities_summary$sem_Y
+condition_densities$CI_upper <- condition_densities$mean_Y - qt((1 - confidence)/2, df = condition_densities$N - 1)*condition_densities$sem_Y
 
-condition_densities_summary[is.na(CI_lower), CI_lower := mean_Y]
+condition_densities[is.na(CI_lower), CI_lower := mean_Y]
 
 ########################################################################################
 
-for (i in condition_densities_summary[, unique(condition)]) {
+for (i in condition_densities[, unique(condition)]) {
 	
-	for (j in condition_densities_summary[, unique(type)]) {
+	for (j in condition_densities[, unique(type)]) {
 		
-		if (j == "control") {plot_shade = "blue"}
+		if (j == "control")  {plot_shade = "blue"}
 		if (j == "mismatch") {plot_shade = "green"}
-		if (j == "perfect") {plot_shade = "red"}
+		if (j == "perfect")  {plot_shade = "red"}
 		
 		
 		plot_object <- 
 			ggplot(
-				condition_densities_summary[condition == i & type == j], 
+				condition_densities[condition == i & type == j], 
 				aes(x = x, y = mean_Y)) +
 			geom_line(
-				data = condition_densities[condition == i & type == j], 
+				data = sample_densities[condition == i & type == j], 
 				aes(x = x, y = y, group = sample), 
 				color = "dark grey") +
 			geom_line(
@@ -107,11 +107,11 @@ for (i in condition_densities_summary[, unique(condition)]) {
 				fill = plot_shade, 
 				alpha = 0.5) + 
 			xlim(
-				condition_densities_summary[condition == i, min(x)], 
-				condition_densities_summary[condition == i, max(x)]) +
+				condition_densities[condition == i, min(x)], 
+				condition_densities[condition == i, max(x)]) +
 			ylim(
-				condition_densities_summary[condition == i, min(CI_lower, na.rm = T)], 
-				condition_densities_summary[condition == i, max(CI_upper, na.rm = T)]) +
+				condition_densities[condition == i, min(CI_lower, na.rm = T)], 
+				condition_densities[condition == i, max(CI_upper, na.rm = T)]) +
 			ggtitle(
 				bquote(Log[2] ~ CPM. ~ bold(.(i)) ~ italic(.(j)) ~ guides. ~ .(confidence) ~ confidence. )) +
 			xlab(
