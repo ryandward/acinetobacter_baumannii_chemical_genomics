@@ -128,7 +128,7 @@ data_permut <-  model.matrix( ~ 0 + data_group)
 colnames(data_permut) <- levels(data_group)
 rownames(data_permut) <- colnames(data_grid_matrix)
 
-data_permut_check <- melt(data.table(data_permut,keep.rownames = TRUE), id.vars = "rn")[value==1][, .(rn, variable)]
+data_permut_check <- melt(data.table(data_permut, keep.rownames = TRUE), id.vars = "rn")[value==1][, .(rn, variable)]
 data_permut_check <- data_permut_check[data_design, on = .(rn==sample)]
 
 
@@ -136,8 +136,7 @@ data_y <- DGEList(counts = data_grid_matrix,
 									group = data_group, 
 									genes = row.names(data_grid_matrix))
 
-data_keep <- filterByExpr(data_y, 
-													data_group)
+data_keep <- filterByExpr(data_y, data_group)
 
 data_y <- data_y[data_keep, , keep.lib.sizes = FALSE]
 data_y <- calcNormFactors(data_y)
