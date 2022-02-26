@@ -356,16 +356,16 @@ median_melted_results[type == "control", gene_name_stylized := paste0("bold('", 
 
 fwrite(
 	data.table::dcast(median_melted_results, AB19606 + gene_name + type  ~ condition , value.var = "medLFC"),
-	"JT_t0_quadruplicates_LFC.tsv", 
+	"JT_t0_filter_optimized_LFC.tsv", 
 	sep = "\t")
 
 
 fwrite(
 	data.table::dcast(median_melted_results, AB19606 + gene_name + type  ~ condition , value.var = "FDR"),
-	"JT_t0_quadruplicates_FDR.tsv", 
+	"JT_t0_filter_optimized_FDR.tsv", 
 	sep = "\t")
 
 fwrite(
 	median_melted_results[, .(AB19606, AB030, STRING_names, type, condition, medLFC, FDR)],
-	"JT_t0_quadruplicates_long_form_results.tsv",
+	"JT_t0_filter_optimized_long_form_results.tsv",
 	sep = "\t")
