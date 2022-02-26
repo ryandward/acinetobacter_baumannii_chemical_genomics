@@ -30,6 +30,7 @@ aba_key <- fread("aba_key.tsv")
 data_design <- fread("jennifer_aba1_experimental_design.tsv", 
 										 na.strings = c("NA"))
 
+# data_design[batch == 11 & drug == "none", rep := rep + 2]
 
 setorder(data, sample)
 setorder(data_design, sample)
@@ -120,8 +121,13 @@ print(to_plot)
 data_grid_matrix <- data.matrix(data_grid[, -c("spacer")])
 row.names(data_grid_matrix) <- data_grid$spacer
 
-data_group <- factor(data_design[,  paste(drug,  timing, sep = "_")],
-										 levels = unique(data_design[,  paste(drug,  timing, sep = "_")]))
+
+data_group <- factor(data_design[,  paste(drug,  timing, batch, sep = "_")],
+										 levels = unique(data_design[,  paste(drug,  timing, batch, sep = "_")]))
+
+# data_group <- factor(data_design[,  paste(drug,  timing, sep = "_")],
+# 										 levels = unique(data_design[,  paste(drug,  timing, sep = "_")]))
+
 
 data_permut <-  model.matrix( ~ 0 + data_group)
 
@@ -151,7 +157,8 @@ plotQLDisp(data_fit)
 
 data_CPM <- cpm(data_y, prior.count = 1)
 
-colnames(data_CPM) <- factor(data_design[,  paste(drug, timing, rep, sep = "_")])
+colnames(data_CPM) <- factor(data_design[,  paste(drug, timing, batch, rep, sep = "_")])
+# colnames(data_CPM) <- factor(data_design[,  paste(drug, timing, rep, sep = "_")])
 
 ################################################################################
 # CPM Heatmap
@@ -212,16 +219,27 @@ aba_genome <- aba_bed[aba_key[, .(spacer, type, locus_tag)], on = .(locus_tag)]
 colnames(data_permut) <- gsub("\\.", "_", colnames(data_permut))
 colnames(data_permut) <- gsub(" ", "_", colnames(data_permut))
 
-contrast_levels <- c("amikacin_T2 - none_T2",
-										 "cefaclor_T2 - none_T2",
-										 "colistin_T2 - none_T2",
-										 "fosfomycin_T2 - none_T2",
-										 "mecillinam_T2 - none_T2",
-										 "minocycline_T2 - none_T2",
-										 "none_T2 - none_T0",
-										 "none_T2 - none_T0",
-										 "polymyxin_b_T2 - none_T2",
-										 "tetracycline_T2 - none_T2")
+contrast_levels <- c("amikacin_T2_1 - none_T2_1",
+										 "cefaclor_T2_1 - none_T2_1",
+										 "colistin_T2_11 - none_T2_11",
+										 "fosfomycin_T2_1 - none_T2_1",
+										 "mecillinam_T2_1 - none_T2_1",
+										 "minocycline_T2_11 - none_T2_11",
+										 "none_T2_1 - none_T0_1",
+										 "none_T2_11 - none_T0_11",
+										 "polymyxin_b_T2_1 - none_T2_1",
+										 "tetracycline_T2_1 - none_T2_1")
+
+# contrast_levels <- c("amikacin_T2 - none_T2",
+# 										 "cefaclor_T2 - none_T2",
+# 										 "colistin_T2 - none_T2",
+# 										 "fosfomycin_T2 - none_T2",
+# 										 "mecillinam_T2 - none_T2",
+# 										 "minocycline_T2 - none_T2",
+# 										 "none_T2 - none_T0",
+# 										 "none_T2 - none_T0",
+# 										 "polymyxin_b_T2 - none_T2",
+# 										 "tetracycline_T2 - none_T2")
 
 data_contrast <- makeContrasts(contrasts = contrast_levels, levels = data_permut)
 
@@ -348,6 +366,6 @@ fwrite(
 	sep = "\t")
 
 fwrite(
-	median_melted_results[, -c("gene_name_stylized")],
+	median_melted_results[, .(AB19606, AB030, STRING_names, type, condition, medLFC, FDR)],
 	"JT_t0_quadruplicates_long_form_results.tsv",
 	sep = "\t")

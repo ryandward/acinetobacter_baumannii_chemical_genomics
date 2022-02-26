@@ -95,18 +95,18 @@ for (i in condition_densities[, unique(condition)]) {
 			ggplot(
 				condition_densities[condition == i & type == j], 
 				aes(x = x, y = mean_Y)) +
-			geom_line(
-				data = sample_densities[condition == i & type == j], 
-				aes(x = x, y = y, group = sample), 
-				color = "dark grey") +
-			geom_line(
-				size = 1.5, 
-				alpha = 0.5, 
-				color = "black") +
 			geom_ribbon(
 				aes(ymin = CI_lower, ymax = CI_upper),
 				fill = plot_shade, 
-				alpha = 0.5) + 
+				alpha = 0.35) + 
+			geom_line(
+				size = 3.0, 
+				alpha = .4, 
+				color = "black") +
+			geom_line(
+				data = sample_densities[condition == i & type == j], 
+				aes(x = x, y = y, group = sample), 
+				color = "black") +
 			xlim(
 				condition_densities[condition == i, min(x)], 
 				condition_densities[condition == i, max(x)]) +
