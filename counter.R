@@ -136,7 +136,8 @@ data_y <- DGEList(counts = data_grid_matrix,
 									group = data_group, 
 									genes = row.names(data_grid_matrix))
 
-data_keep <- filterByExpr(data_y, data_group)
+# data_keep <- filterByExpr(data_y, data_group)
+data_keep <- rowSums(cpm(data_y) > 0.5) >= 4
 
 data_y <- data_y[data_keep, , keep.lib.sizes = FALSE]
 data_y <- calcNormFactors(data_y)

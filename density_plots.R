@@ -1,6 +1,7 @@
-source("counter.R")
+# source("counter.R")
+source("counter_t0_quadruplicate.R")
 
-confidence = 0.9
+confidence = 0.95
 
 p_load(pracma, data.table, ggplot2, ggthemr)
 
