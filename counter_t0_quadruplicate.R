@@ -346,3 +346,8 @@ fwrite(
 	data.table::dcast(median_melted_results, AB19606 + gene_name + type  ~ condition , value.var = "FDR"),
 	"JT_t0_quadruplicates_FDR.tsv", 
 	sep = "\t")
+
+fwrite(
+	median_melted_results[, -c("gene_name_stylized")],
+	"JT_t0_quadruplicates_long_form_results.tsv",
+	sep = "\t")
