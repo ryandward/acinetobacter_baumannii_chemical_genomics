@@ -1,6 +1,6 @@
 source("counter.R")
 
-to_plot <- median_melted_results[condition == "colistin_T2 - none_T2"]
+to_plot <- median_melted_results[condition == "colistin_T2_11 - none_T2_11"]
 
 to_plot[FDR < 0.01, Significance := "FDR < 0.01"]
 to_plot[FDR < 0.001, Significance := "FDR < 0.001"]

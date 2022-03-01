@@ -512,6 +512,9 @@ CPM_melted[, condition := gsub("_[0-9]*$", "", sample)]
 # }
 
 
-median_melted_results[!STRING_names %like% "IX87" & !STRING_names %like% "AIL", gene_name_stylized := paste0("italic('", STRING_names, "')")]
-median_melted_results[STRING_names %like% "IX87" | STRING_names %like% "AIL", gene_name_stylized := paste0("bold('", STRING_names, "')")]
-median_melted_results[type == "control", gene_name_stylized := paste0("bold('", "control", "')")]
+# median_melted_results[!STRING_names %like% "IX87" & !STRING_names %like% "AIL", gene_name_stylized := paste0("italic('", STRING_names, "')")]
+# median_melted_results[STRING_names %like% "IX87" | STRING_names %like% "AIL", gene_name_stylized := paste0("bold('", STRING_names, "')")]
+# median_melted_results[type == "control", gene_name_stylized := paste0("bold('", "control", "')")]
+
+median_melted_results[, gene_name_stylized := paste0("italic('", unique_name, "')")]
+
