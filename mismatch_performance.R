@@ -12,7 +12,7 @@ mismatch_performance <- perfect_results[mismatch_results, on = .(target, conditi
 
 rbPal <- colorRampPalette(c('red','blue'))
 
-mismatch_performance$col <- rbPal(10)[as.numeric(cut(mismatch_performance$y_pred,breaks = 10))]
+mismatch_performance$col <- rbPal(2)[as.numeric(cut(mismatch_performance$y_pred,breaks = 2))]
 
 setorder(mismatch_performance, condition, perfect_LFC)
 
