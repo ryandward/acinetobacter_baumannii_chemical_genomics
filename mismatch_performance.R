@@ -1,4 +1,4 @@
-source("counter_round2.R")
+source("integrative_counter.R")
 
 perfect_results <- aba_key[, .(spacer, target)][melted_results[!is.na(FDR) & type == "perfect", .(spacer, condition, LFC, FDR)], on = .(spacer)]
 perfect_results[, perfect_LFC := LFC]
@@ -21,5 +21,5 @@ plot(
 	data = mismatch_performance, 
 	pch = 20, 
 	cex = 0.25, 
-	col = alpha(col, 0.15))
+	col = alpha(col, 0.25))
 
