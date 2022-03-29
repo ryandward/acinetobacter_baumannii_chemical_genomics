@@ -1,0 +1,33 @@
+sample	batch	shift	timing	experiment	rep	verbose	drug	dose
+2AbJT1	2	EZ	T0	tube	1	t0 no drug	none	0
+2AbJT2	2	EZ	T0	tube	2	t0 no drug	none	0
+2AbJT3	2	DAP	T2	tube	1	daptomycin 100	daptomycin	100
+2AbJT4	2	DAP	T2	tube	2	daptomycin 100	daptomycin	100
+2AbJT5	2	NAL	T2	tube	1	nalidixic acid 2	nalidixic_acid	2
+2AbJT6	2	NAL	T2	tube	2	nalidixic acid 2	nalidixic_acid	2
+2AbJT7	2	TIG	T2	tube	1	tigecycline .03125	tigecycline	0.03125
+2AbJT8	2	TIG	T2	tube	2	tigecycline .03125	tigecycline	0.03125
+2AbJT9	2	TMP	T2	tube	1	trimethoprim 2	trimethoprim	2
+2AbJT10	2	TMP	T2	tube	2	trimethoprim 2	trimethoprim	2
+2AbJT11	1	no_ab	T2	tube	1	no drug	none	0
+2AbJT12	1	no_ab	T2	tube	2	no drug	none	0
+2AbJT13	3	EZ	T0	tube	1	t0 no drug	none	0
+2AbJT14	3	EZ	T0	tube	2	t0 no drug	none	0
+2AbJT15	3	ACTD	T2	tube	1	actinomycin D 8 	actinomycinD	8
+2AbJT16	3	ACTD	T2	tube	2	actinomycin D 8 	actinomycinD	8
+2AbJT17	3	CHX	T2	tube	1	chlorhexidine 5 	chlorhexidine	5
+2AbJT18	3	CHX	T2	tube	2	chlorhexidine 5 	chlorhexidine	5
+2AbJT19	3	DCS	T2	tube	1	D_cycloserine 60 	D_cycloserine 	60
+2AbJT20	3	DCS	T2	tube	2	D_cycloserine 60 	D_cycloserine 	60
+2AbJT21	3	IMI	T2	tube	1	imipenem .05 	imipenem	0.05
+2AbJT22	3	IMI	T2	tube	2	imipenem .05 	imipenem	0.05
+2AbJT23	3	no_ab	T2	tube	1	no drug	none	0
+2AbJT24	3	no_ab	T2	tube	2	no drug	none	0
+2AbJT25	4	EZ	T0	tube	1	t0 no drug	none	0
+2AbJT26	4	EZ	T0	tube	2	t0 no drug	none	0
+2AbJT27	4	MUP	T2	tube	1	mupirocin 250 	mupirocin	250
+2AbJT28	4	MUP	T2	tube	2	mupirocin 250 	mupirocin	250
+2AbJT29	4	MYR	T2	tube	1	myricetin 15 	myricetin	15
+2AbJT30	4	MYR	T2	tube	2	myricetin 15 	myricetin	15
+2AbJT31	4	NOV	T2	tube	1	novobiocin 2.5 	novobiocin	2.5
+2AbJT32	4	NOV	T2	tube	2	novobiocin 2.5 	novobiocin	2.5
