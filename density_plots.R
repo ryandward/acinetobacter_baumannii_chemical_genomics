@@ -1,5 +1,5 @@
-# source("counter.R")
-source("counter_t0_quadruplicate.R")
+source("counter.R")
+# source("counter_t0_quadruplicate.R")
 
 confidence = 0.95
 
@@ -108,8 +108,8 @@ for (i in condition_densities[, unique(condition)]) {
 				aes(x = x, y = y, group = sample), 
 				color = "black") +
 			xlim(
-				condition_densities[condition == i, min(x)], 
-				condition_densities[condition == i, max(x)]) +
+				condition_densities[, min(x)], 
+				condition_densities[, max(x)]) +
 			ylim(
 				condition_densities[condition == i, min(CI_lower, na.rm = T)], 
 				condition_densities[condition == i, max(CI_upper, na.rm = T)]) +
