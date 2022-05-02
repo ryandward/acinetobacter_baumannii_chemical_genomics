@@ -332,39 +332,6 @@ aba.botneck &lt;- aba.botneck %&gt;%
             data, 
             ~sum(.$ratio)) * (1 / map_dbl(data, ~n_distinct(.$spacer))),
         Nb = generations/(f_hat - 1/s0 - 1/ss))</code></pre>
-<pre class="r"><code># aba.botneck &lt;- aba.botneck %&gt;% 
-#   mutate(
-#       Sample = factor(
-#           Sample, 
-#           levels = c(
-#           &quot;No drug T1 1&quot;,
-#           &quot;No drug T1 2&quot;,
-#           &quot;Colistin 0.44 T1 1&quot;,
-#           &quot;Colistin 0.44 T1 2&quot;,
-#           &quot;Rifampicin 0.34 T1 1&quot;,
-#           &quot;Rifampicin 0.34 T1 2&quot;,
-#           &quot;Imipenem 0.06 T1 1&quot;,
-#           &quot;Imipenem 0.06 T1 2&quot;,
-#           &quot;Imipenem 0.09 T1 1&quot;,
-#           &quot;Imipenem 0.09 T1 2&quot;,
-#           &quot;Meropenem 0.11 T1 1&quot;,
-#           &quot;Meropenem 0.11 T1 2&quot;,
-#           &quot;Meropenem 0.17 T1 1&quot;,
-#           &quot;Meropenem 0.17 T1 2&quot;,
-#           &quot;No drug T2 1&quot;,
-#           &quot;No drug T2 2&quot;,
-#           &quot;Colistin 0.44 T2 1&quot;,
-#           &quot;Colistin 0.44 T2 2&quot;,
-#           &quot;Rifampicin 0.34 T2 1&quot;,
-#           &quot;Rifampicin 0.34 T2 2&quot;,
-#           &quot;Imipenem 0.06 T2 1&quot;,
-#           &quot;Imipenem 0.06 T2 2&quot;,
-#           &quot;Imipenem 0.09 T2 1&quot;,
-#           &quot;Imipenem 0.09 T2 2&quot;,
-#           &quot;Meropenem 0.11 T2 1&quot;,
-#           &quot;Meropenem 0.11 T2 2&quot;,
-#           &quot;Meropenem 0.17 T2 1&quot;,
-#           &quot;Meropenem 0.17 T2 2&quot;)))</code></pre>
 <p>Bottleneck metric on integer scale.</p>
 <pre class="r"><code>aba.botneck.plot &lt;- aba.botneck %&gt;%
     ggplot(aes(

@@ -127,43 +127,6 @@ aba.botneck <- aba.botneck %>%
 			~sum(.$ratio)) * (1 / map_dbl(data, ~n_distinct(.$spacer))),
 		Nb = generations/(f_hat - 1/s0 - 1/ss))
 ```
-
-```{r Reorder, message=FALSE, warning=FALSE}
-# aba.botneck <- aba.botneck %>% 
-# 	mutate(
-# 		Sample = factor(
-# 			Sample, 
-# 			levels = c(
-# 			"No drug T1 1",
-# 			"No drug T1 2",
-# 			"Colistin 0.44 T1 1",
-# 			"Colistin 0.44 T1 2",
-# 			"Rifampicin 0.34 T1 1",
-# 			"Rifampicin 0.34 T1 2",
-# 			"Imipenem 0.06 T1 1",
-# 			"Imipenem 0.06 T1 2",
-# 			"Imipenem 0.09 T1 1",
-# 			"Imipenem 0.09 T1 2",
-# 			"Meropenem 0.11 T1 1",
-# 			"Meropenem 0.11 T1 2",
-# 			"Meropenem 0.17 T1 1",
-# 			"Meropenem 0.17 T1 2",
-# 			"No drug T2 1",
-# 			"No drug T2 2",
-# 			"Colistin 0.44 T2 1",
-# 			"Colistin 0.44 T2 2",
-# 			"Rifampicin 0.34 T2 1",
-# 			"Rifampicin 0.34 T2 2",
-# 			"Imipenem 0.06 T2 1",
-# 			"Imipenem 0.06 T2 2",
-# 			"Imipenem 0.09 T2 1",
-# 			"Imipenem 0.09 T2 2",
-# 			"Meropenem 0.11 T2 1",
-# 			"Meropenem 0.11 T2 2",
-# 			"Meropenem 0.17 T2 1",
-# 			"Meropenem 0.17 T2 2")))
-```
-
 Bottleneck metric on integer scale.
 
 ```{r, fig.width=10, fig.height=5}
