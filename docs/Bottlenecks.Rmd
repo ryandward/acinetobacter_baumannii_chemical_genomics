@@ -8,7 +8,7 @@ output: html_document
 ```{r Read files and prepare framework for analyis}
 library(pacman)
 
-p_load(data.table, viridis, tidyverse, hrbrthemes, statmod, tidyverse, scales, rmarkdown)
+p_load(data.table, viridis, tidyverse, hrbrthemes, statmod, tidyverse, scales, rmarkdown, gtools)
 
 # reads
 aba.counts <- fread(
@@ -172,6 +172,7 @@ Bottleneck numbers (Nb) by condition and type
 ```{r message=FALSE, warning=FALSE}
 aba.botneck %>% 
 	select(Nb) %>%
+	arrange(mixedsort(Sample)) %>%
 	arrange(type) %>%
 	pivot_wider(
 		names_from = type, 

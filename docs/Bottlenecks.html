@@ -180,7 +180,7 @@ pre code {
 
 <pre class="r"><code>library(pacman)
 
-p_load(data.table, viridis, tidyverse, hrbrthemes, statmod, tidyverse, scales, rmarkdown)
+p_load(data.table, viridis, tidyverse, hrbrthemes, statmod, tidyverse, scales, rmarkdown, gtools)
 
 # reads
 aba.counts &lt;- fread(
@@ -373,6 +373,7 @@ print(aba.botneck.plot)</code></pre>
 <p>Bottleneck numbers (Nb) by condition and type</p>
 <pre class="r"><code>aba.botneck %&gt;% 
     select(Nb) %&gt;%
+    arrange(mixedsort(Sample)) %&gt;%
     arrange(type) %&gt;%
     pivot_wider(
         names_from = type, 
