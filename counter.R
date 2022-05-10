@@ -313,22 +313,20 @@ melted_results <-
 	aba_genome[melted_results, on = .(spacer == genes)]
 
 melted_results[
-	, LFC := melted_results[
-		i  = type == "control",
-		j  = .(ctrl_medLFC = median(LFC, na.rm = TRUE)),
-		by = .(condition)][
-			i  = .SD,
-			on = .(condition),
-			j  = .(adj_medLFC = LFC - ctrl_medLFC),
-			by = .EACHI]$adj_medLFC]
-
+	, LFC.adj := melted_results[
+		type == "control", 
+		.(med_ctrl_logFC = median(LFC)), 
+		by = .(condition) ][ 
+			.SD, on = .(condition), 
+			.(LFC.adj = LFC - med_ctrl_logFC), 
+			by = .EACHI]$LFC.adj]
 ################################################################################
 
 plot_matrix <- melted_results %>% 
 	mutate(
 		condition = gsub("_[0-9]*_", " ", condition),
 		condition = gsub("_", " ", condition)) %>%
-	pivot_wider(id_cols = spacer, names_from = condition, values_from = LFC) %>% 
+	pivot_wider(id_cols = spacer, names_from = condition, values_from = LFC.adj) %>% 
 	select(-spacer) %>% data.matrix %>% cor 
 
 breaks <- generate_breaks(plot_matrix, n = 1000, center = T)
@@ -365,7 +363,7 @@ print(to_plot)
 
 median_melted_results <-
 	melted_results[, .(
-		medLFC = median(LFC),
+		medLFC = median(LFC.adj),
 		FDR = stouffer(FDR)$p),
 		by = .(locus_tag, gene_name, type, condition)]
 
@@ -385,7 +383,7 @@ melted_results %>%
 		condition = gsub("_", " ", condition),
 		condition = factor(condition, levels = unique(condition))) %>%
 	ggplot() + 
-	geom_point(aes(x = LFC, y = FDR)) + 	
+	geom_point(aes(x = LFC.adj, y = FDR)) + 	
 	geom_hline(yintercept = 0.01,
 						 linetype = "dashed",
 						 color = "red") +
