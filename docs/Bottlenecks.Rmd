@@ -12,8 +12,8 @@ p_load(data.table, viridis, tidyverse, hrbrthemes, statmod, tidyverse, scales, r
 
 # reads
 aba.counts <- fread(
-	"../experiment_33361_overall_guide_stats.tsv",
-	header = FALSE,
+	"../round3/combinedstats.csv",
+	header = TRUE,
 	col.names = c("spacer", "count", "condition"))
 
 glimpse(aba.counts)
@@ -24,7 +24,7 @@ aba.key <- fread("../aba_key.tsv")
 glimpse(aba.key)
 
 # experimental design
-aba.design <- fread("../jennifer_aba1_experimental_design.tsv")
+aba.design <- fread("../round3/combined_experimental_design.csv")
 
 glimpse(aba.design)
 
@@ -60,16 +60,16 @@ aba.design <- aba.design %>%
 aba.counts <- aba.counts %>% semi_join(aba.design)
 
 # convert single column into a table 
-aba.counts <- aba.counts %>% 
-	pivot_wider(
-		id_cols = spacer, 
-		names_from = condition, 
-		values_from = count, 
-		values_fill = 0) %>%
-	pivot_longer(
-		!spacer, 
-		names_to = "condition", 
-		values_to = "count")
+# aba.counts <- aba.counts %>% 
+# 	pivot_wider(
+# 		id_cols = spacer, 
+# 		names_from = condition, 
+# 		values_from = count, 
+# 		values_fill = 0) %>%
+# 	pivot_longer(
+# 		!spacer, 
+# 		names_to = "condition", 
+# 		values_to = "count")
 ```
 
 build up components of bottlenecking calculation
