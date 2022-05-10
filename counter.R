@@ -1,22 +1,8 @@
 require('pacman');
 
-p_load(
-	clipr, 
-	ggthemr, 
-	data.table, 
-	scales, 
-	edgeR, 
-	statmod, 
-	poolr, 
-	pheatmap, 
-	svglite, 
-	ggplot2, 
-	ggrepel, 
-	Rtsne, 
-	pracma, 
-	colourpicker, 
-	RColorBrewer)
+p_load(tidyverse, ggplot2, data.table, ggrepel, hrbrthemes, viridis, ggallin)
 
+p_load_gh("r-tools/scales")
 
 curated_names <- fread("curated_names.tsv")
 
@@ -39,13 +25,29 @@ data <- fread(
 		"count",
 		"sample"))
 
-
 aba_key <- fread("aba_key.tsv")
 
 data_design <- fread(
-	"round3/combined_experimental_design.csv",
+	"round3/combined_experimental_design.tsv",
 	na.strings = c("NA"))
 
+data <- data[sample %in% data_design$sample]
+
+##########################################################################################
+
+generate_breaks = function(x, n, center = F) {
+	
+	if (center) {
+		m = max(abs(c(min(x, na.rm = T), max(x, na.rm = T))))
+		res = seq(-m, m, length.out = n + 1)}
+	
+	else {
+		res = seq(min(x, na.rm = T), max(x, na.rm = T), length.out = n + 1)}
+	
+	return(res)
+}
+
+##########################################################################################
 
 setorder(data, sample)
 setorder(data_design, sample)
@@ -60,13 +62,11 @@ data_design[
 # get rid of the 0ng/uL for none samples
 data_design[
 	sample_name %like% "none 0",
-	sample_name := gsub("none 0", "none", sample_name)
-]
+	sample_name := gsub("none 0", "none", sample_name)]
 
 data_design[
 	condition %like% "none 0",
-	condition := gsub("none 0", "none", condition)
-]
+	condition := gsub("none 0", "none", condition)]
 
 # set index order in the design table, since it's short.
 # mixedsort will do 1ABJT1, 1ABJT2 ... etc
@@ -76,10 +76,10 @@ data_design = data_design[mixedsort(sample), on = .(sample)]
 data_design[, index := .I]
 
 # put the index onto the data 
-data[, index := data_design[.SD, on = .(sample)][, index]]
+data[, index := data_design[.SD, on = .(sample)]$index]
 
 # also, the sample_name onto the data 
-data[, sample_name := data_design[.SD, on = .(sample)][, sample_name]]
+data[, sample_name := data_design[.SD, on = .(sample)]$sample_name]
 
 setorder(data, index)
 setorder(data_design, index)
@@ -182,7 +182,7 @@ data_permut_check <- melt(
 	data.table(
 		data_permut, 
 		keep.rownames = "sample_name"), 
-	id.vars = "sample_name")[value==1][, .(sample_name, variable)]
+	id.vars = "sample_name")[value == 1][, .(sample_name, variable)]
 
 data_permut_check <- data_permut_check[data_design, on = .(sample_name)]
 
@@ -245,8 +245,9 @@ contrasts <- contrasts %>%
 
 contrast_levels <- c(
 	contrasts %>% ungroup %>% select(induction) %>% unnest(induction) %>% pull,
-	contrasts %>% ungroup %>% select(drug_including_induction) %>% unnest(drug_including_induction) %>% pull,
-	contrasts %>% ungroup %>% select(drug_beyond_induction) %>% unnest(drug_beyond_induction) %>% pull) %>%
+	# contrasts %>% ungroup %>% select(drug_including_induction) %>% unnest(drug_including_induction) %>% pull,
+	contrasts %>% ungroup %>% select(drug_beyond_induction) %>% unnest(drug_beyond_induction) %>% pull
+	) %>%
 	as_tibble %>% filter(!value %like% "NA") %>% pull
 
 data_contrast <- makeContrasts(contrasts = contrast_levels, levels = data_permut)
@@ -258,7 +259,7 @@ results_LFC <- aba_genome[, .(genes = unique(spacer))]
 
 ########################
 
-for (i in 1:ncol(data_contrast)){
+for (i in 1:ncol(data_contrast)) {
 	
 	results <- glmQLFTest(data_fit, contrast = data_contrast[,i])
 	results <- topTags(results, n = Inf)
@@ -320,6 +321,7 @@ melted_results[
 			on = .(condition),
 			j  = .(adj_medLFC = LFC - ctrl_medLFC),
 			by = .EACHI]$adj_medLFC]
+
 ################################################################################
 
 plot_matrix <- melted_results %>% 
@@ -329,31 +331,19 @@ plot_matrix <- melted_results %>%
 	pivot_wider(id_cols = spacer, names_from = condition, values_from = LFC) %>% 
 	select(-spacer) %>% data.matrix %>% cor 
 
-crossjoin_correlation_grid
+breaks <- generate_breaks(plot_matrix, n = 1000, center = T)
 
-break_halves <- length(unique(as.vector(plot_matrix)))
+plot_colors <- colorRampPalette(
+	c("#ba000d", "white", "#007ac1"),
+	interpolate = "spline")(1000)
 
-breaks <- c(
-	seq(min(plot_matrix),
-			median(plot_matrix),
-			length.out = break_halves)[-break_halves],
-	seq(median(plot_matrix),
-			max(plot_matrix),
-			length.out = break_halves))
-
-breaks <- breaks[-length(breaks)]
-
-breaks <- c(breaks, 0.99999999)
-
-plot_colors <- c(
-	colorRampPalette(c("#ba000d", "white"))(break_halves)[-break_halves],
-	colorRampPalette(c("white", "#007ac1"))(break_halves)[-c(1, break_halves)])
+plot_colors <- c(plot_colors[-1], "gray")
 
 # plot_colors <-
 # 	colorRampPalette(c("white", "#007ac1"))(break_halves * 2 - 1)[-c(1, break_halves)]
 
 
-to_plot_title <- paste("Count Sample Correlations (Ward, Canberra)")
+to_plot_title <- paste("LogFC Correlations (Ward, Canberra)")
 
 to_plot <- pheatmap(
 	plot_matrix,
@@ -368,8 +358,7 @@ to_plot <- pheatmap(
 	show_colnames = TRUE,
 	clustering_method = "ward.D2",
 	clustering_distance_rows = "canberra",
-	clustering_distance_cols = "canberra"
-)
+	clustering_distance_cols = "canberra")
 
 print(to_plot)
 ################################################################################
@@ -388,4 +377,25 @@ median_melted_results <- curated_names[median_melted_results, on = .(AB19606 == 
 
 setorder(median_melted_results, FDR)
 
+################################################################################
+
+melted_results %>% 
+	filter(type == "perfect") %>%
+	mutate(
+		condition = gsub("_[0-9]*_", " ", condition),
+		condition = gsub("_", " ", condition),
+		condition = factor(condition, levels = unique(condition))) %>%
+	ggplot() + 
+	geom_point(aes(x = LFC, y = FDR)) + 	
+	geom_hline(yintercept = 0.01,
+						 linetype = "dashed",
+						 color = "red") +
+	geom_vline(xintercept = 0,
+						 linetype = "dotted",
+						 color = "black") +
+	scale_y_continuous(trans = scales::reverse_trans() %of% scales::log10_trans()) + 
+	theme_ipsum_rc() +
+	theme(legend.position = "bottom") + facet_wrap("condition") -> p
+
+print(p)
 
