@@ -9,8 +9,8 @@ sample	batch	shift	timing	experiment	rep	verbose	drug	dose
 2AbJT8	2	TIG	T2	tube	2	tigecycline .03125	tigecycline	0.03125
 2AbJT9	2	TMP	T2	tube	1	trimethoprim 2	trimethoprim	2
 2AbJT10	2	TMP	T2	tube	2	trimethoprim 2	trimethoprim	2
-2AbJT11	1	no_ab	T2	tube	1	no drug	none	0
-2AbJT12	1	no_ab	T2	tube	2	no drug	none	0
+2AbJT11	2	no_ab	T2	tube	1	no drug	none	0
+2AbJT12	4	no_ab	T2	tube	2	no drug	none	0
 2AbJT13	3	EZ	T0	tube	1	t0 no drug	none	0
 2AbJT14	3	EZ	T0	tube	2	t0 no drug	none	0
 2AbJT15	3	ACTD	T2	tube	1	actinomycin D 8 	actinomycinD	8
@@ -31,8 +31,8 @@ sample	batch	shift	timing	experiment	rep	verbose	drug	dose
 2AbJT30	4	MYR	T2	tube	2	myricetin 15 	myricetin	15
 2AbJT31	4	NOV	T2	tube	1	novobiocin 2.5 	novobiocin	2.5
 2AbJT32	4	NOV	T2	tube	2	novobiocin 2.5 	novobiocin	2.5
-1AbJT1	2	no_ab	T2	tube	1	no drug	none	0
-1AbJT2	2	no_ab	T2	tube	2	no drug	none	0
+1AbJT1	1	no_ab	T2	tube	1	no drug	none	0
+1AbJT2	1	no_ab	T2	tube	2	no drug	none	0
 1AbJT3	1	AMI	T2	tube	1	amikacin 1.75	amikacin	1.75
 1AbJT4	1	AMI	T2	tube	2	amikacin 1.75	amikacin	1.75
 1AbJT5	1	CEF	T2	tube	1	cefaclor 72	cefaclor	72

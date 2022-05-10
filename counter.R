@@ -380,7 +380,6 @@ setorder(median_melted_results, FDR)
 ################################################################################
 
 melted_results %>% 
-	filter(type == "perfect") %>%
 	mutate(
 		condition = gsub("_([0-9]_)?[0-9]{1,}", "", condition),
 		condition = gsub("_", " ", condition),
