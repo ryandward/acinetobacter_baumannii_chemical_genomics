@@ -1,6 +1,6 @@
 require('pacman');
 
-p_load(tidyverse, ggplot2, data.table, ggrepel, hrbrthemes, viridis, ggallin)
+p_load(tidyverse, ggplot2, data.table, ggrepel, hrbrthemes, viridis, ggallin, gtools, pheatmap, poolr)
 
 p_load_gh("r-tools/scales")
 
@@ -114,27 +114,13 @@ crossjoin_correlation_grid <- cor(data_grid_matrix)
 
 plot_matrix <- crossjoin_correlation_grid
 
-break_halves <- length(unique(as.vector(plot_matrix)))
+breaks <- generate_breaks(plot_matrix, n = 1000, center = T)
 
-breaks <- c(
-	seq(min(plot_matrix),
-			median(plot_matrix),
-			length.out = break_halves)[-break_halves],
-	seq(median(plot_matrix),
-			max(plot_matrix),
-			length.out = break_halves))
+plot_colors <- colorRampPalette(
+	c("#ba000d", "white", "#007ac1"),
+	interpolate = "spline")(1000)
 
-breaks <- breaks[-length(breaks)]
-
-breaks <- c(breaks, 0.99999999)
-
-plot_colors <- c(
-	colorRampPalette(c("#ba000d", "white"))(break_halves)[-break_halves],
-	colorRampPalette(c("white", "#007ac1"))(break_halves)[-c(1, break_halves)])
-
-plot_colors <-
-	colorRampPalette(c("white", "#007ac1"))(break_halves * 2 - 1)[-c(1, break_halves)]
-
+plot_colors <- c(plot_colors[-1], "gray")
 
 to_plot_title <- paste("Count Sample Correlations (Ward, Canberra)")
 
@@ -252,12 +238,12 @@ contrast_levels <- c(
 
 data_contrast <- makeContrasts(contrasts = contrast_levels, levels = data_permut)
 
-########################
+################################################################################
 
 results_FDR <- aba_genome[, .(genes = unique(spacer))]
 results_LFC <- aba_genome[, .(genes = unique(spacer))]
 
-########################
+################################################################################
 
 for (i in 1:ncol(data_contrast)) {
 	
@@ -274,7 +260,6 @@ for (i in 1:ncol(data_contrast)) {
 	setnames(results_LFC, "logFC", contrast_levels[i])
 	
 }
-
 
 ################################################################################
 
@@ -390,7 +375,7 @@ melted_results %>%
 	geom_vline(xintercept = 0,
 						 linetype = "dotted",
 						 color = "black") +
-	scale_y_continuous(trans = scales::reverse_trans() %of% scales::log10_trans()) + 
+	scale_y_continuous(trans = reverse_trans() %of% log10_trans()) + 
 	theme_ipsum_rc() +
 	theme(legend.position = "bottom") + facet_wrap("condition") -> p
 
