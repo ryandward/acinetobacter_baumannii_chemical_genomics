@@ -452,36 +452,54 @@ melted_results %>%
 		condition = gsub("_([0-9]_)?[0-9]{1,}", "", condition),
 		condition = gsub("_", " ", condition),
 		condition = factor(condition, levels = unique(condition))) %>%
-	ggplot() + 
-	geom_point(aes(x = LFC, y = FDR)) + 	
+	ggplot(aes(x = LFC, y = FDR)) + 
+	geom_point(
+		aes(colour = Pathway), 
+		size = 0.5) + 
+	geom_point(
+		data = . %>% filter(!is.na(Pathway)), 
+		aes(colour = Pathway), 
+		size = 1.5) + 
 	geom_hline(yintercept = 0.01,
 						 linetype = "dashed",
 						 color = "red") +
 	geom_vline(xintercept = 0,
 						 linetype = "dotted",
 						 color = "black") +
-	scale_y_continuous(trans = reverse_trans() %of% log10_trans()) + 
-	theme(legend.position = "bottom") + facet_wrap("condition") -> p
+	scale_y_continuous(trans = reverse_trans() %of% log10_trans()) +
+	theme_ipsum_rc() +
+	theme(legend.position = "bottom") + facet_wrap("condition") +
+	scale_color_viridis(
+		discrete = T, 
+		na.value = "grey", 
+		direction = -1) +
+	labs(
+		title = bquote(bolditalic("Acinetobacter baumannii") ~ bold("Volcano Plots")), 
+		subtitle = "LogFC fitness effects and confidence",
+		parse = TRUE) -> p
 
 print(p)
 
 median_melted_results %>% 
-	filter (condition %like% "mupirocin" & type == "perfect") %>% 
+	filter(condition %like% "mupirocin" & type == "perfect") %>% 
 	arrange(AB19606) %>% 
 	mutate(`Locus Tag Position` = factor(AB19606, levels = unique(AB19606))) %>% 
 	mutate(`Locus Tag Position` = 1:n()) %>% 
 	arrange(type) %>% 
-	ggplot(aes(x = `Locus Tag Position`, y = medLFC,)) + 
+	ggplot(aes(x = `Locus Tag Position`, y = medLFC)) +
+	geom_hline(
+		data = . %>% filter(unique_name == "ileS"),
+		aes(yintercept = medLFC),
+		colour = "red",
+		lty = "dashed") +
 	geom_point(
-		aes(colour = Pathway), 
-		size = 2) + 
+		aes(colour = Pathway, size = -log10(FDR))) + 
 	geom_point(
 		data = . %>% filter(!is.na(Pathway)), 
-		aes(colour = Pathway), 
-		size = 3) + 
+		aes(colour = Pathway, size = -log10(FDR))) + 
 	theme_ipsum_rc() + 
 	geom_label_repel(
-		data = . %>% filter(Pathway %like% "tRNA" | unique_name %like% "zip"), 
+		data = . %>% filter(Pathway %like% "tRNA" | unique_name %like% "zip" | unique_name == "birA" | unique_name == "ligA" | unique_name %like% "pha" | unique_name == "glmS"), 
 		aes(label = gene_name_stylized), 
 		parse = TRUE) + 
 	scale_color_viridis(
@@ -491,6 +509,7 @@ median_melted_results %>%
 	labs(
 		title = bquote(bolditalic("Acinetobacter baumannii") ~ bold("Gene Sensitivity by Pathway")), 
 		subtitle = "Fitness effects beyond induction in Mupirocin",
-		parse = TRUE) -> p
+		parse = TRUE) +
+	guides(size = "none") -> p
 
 print(p)

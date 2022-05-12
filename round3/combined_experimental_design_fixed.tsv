@@ -1,0 +1,57 @@
+condition	batch	shift	timing	experiment	rep	verbose	drug	dose
+2AbJT1	1	EZ	T0	tube	3	t0 no drug	none	0
+2AbJT2	1	EZ	T0	tube	4	t0 no drug	none	0
+2AbJT3	1	DAP	T2	tube	1	daptomycin 100	daptomycin	100
+2AbJT4	1	DAP	T2	tube	2	daptomycin 100	daptomycin	100
+2AbJT5	1	NAL	T2	tube	1	nalidixic acid 2	nalidixic_acid	2
+2AbJT6	1	NAL	T2	tube	2	nalidixic acid 2	nalidixic_acid	2
+2AbJT7	1	TIG	T2	tube	1	tigecycline .03125	tigecycline	0.03125
+2AbJT8	1	TIG	T2	tube	2	tigecycline .03125	tigecycline	0.03125
+2AbJT9	1	TMP	T2	tube	1	trimethoprim 2	trimethoprim	2
+2AbJT10	1	TMP	T2	tube	2	trimethoprim 2	trimethoprim	2
+2AbJT11	1	no_ab	T2	tube	3	no drug	none	0
+2AbJT12	1	no_ab	T2	tube	4	no drug	none	0
+2AbJT13	3	EZ	T0	tube	1	t0 no drug	none	0
+2AbJT14	3	EZ	T0	tube	2	t0 no drug	none	0
+2AbJT15	3	ACTD	T2	tube	1	actinomycin D 8 	actinomycinD	8
+2AbJT16	3	ACTD	T2	tube	2	actinomycin D 8 	actinomycinD	8
+2AbJT17	3	CHX	T2	tube	1	chlorhexidine 5 	chlorhexidine	5
+2AbJT18	3	CHX	T2	tube	2	chlorhexidine 5 	chlorhexidine	5
+2AbJT19	3	DCS	T2	tube	1	D-cycloserine 60 	D-cycloserine 	60
+2AbJT20	3	DCS	T2	tube	2	D-cycloserine 60 	D-cycloserine 	60
+2AbJT21	3	IMI	T2	tube	1	imipenem .05 	imipenem	0.05
+2AbJT22	3	IMI	T2	tube	2	imipenem .05 	imipenem	0.05
+2AbJT23	3	no_ab	T2	tube	1	no drug	none	0
+2AbJT24	3	no_ab	T2	tube	2	no drug	none	0
+2AbJT25	3	EZ	T0	tube	3	t0 no drug	none	0
+2AbJT26	3	EZ	T0	tube	4	t0 no drug	none	0
+2AbJT27	3	MUP	T2	tube	1	mupirocin 250 	mupirocin	250
+2AbJT28	3	MUP	T2	tube	2	mupirocin 250 	mupirocin	250
+2AbJT29	3	MYR	T2	tube	1	myricetin 15 	myricetin	15
+2AbJT30	3	MYR	T2	tube	2	myricetin 15 	myricetin	15
+2AbJT31	3	NOV	T2	tube	1	novobiocin 2.5 	novobiocin	2.5
+2AbJT32	3	NOV	T2	tube	2	novobiocin 2.5 	novobiocin	2.5
+1AbJT1	1	no_ab	T2	tube	1	no drug	none	0
+1AbJT2	1	no_ab	T2	tube	2	no drug	none	0
+1AbJT3	1	AMI	T2	tube	1	amikacin 1.75	amikacin	1.75
+1AbJT4	1	AMI	T2	tube	2	amikacin 1.75	amikacin	1.75
+1AbJT5	1	CEF	T2	tube	1	cefaclor 72	cefaclor	72
+1AbJT6	1	CEF	T2	tube	2	cefaclor 72	cefaclor	72
+1AbJT7	1	FOS	T2	tube	1	fosfomycin 32	fosfomycin	32
+1AbJT8	1	FOS	T2	tube	2	fosfomycin 32	fosfomycin	32
+1AbJT9	1	MCL	T2	tube	1	mecillinam 25	mecillinam	25
+1AbJT10	1	MCL	T2	tube	2	mecillinam 25	mecillinam	25
+1AbJT11	1	PMX	T2	tube	1	polymyxin b 1	polymyxin b 	1
+1AbJT12	1	PMX	T2	tube	2	polymyxin b 1	polymyxin b 	1
+1AbJT13	1	TET	T2	tube	1	tetracycline 0.5	tetracycline	0.5
+1AbJT14	1	TET	T2	tube	2	tetracycline 0.5	tetracycline	0.5
+1AbJT15	1	EZ	T0	tube	1	t0 no drug	none	0
+1AbJT16	1	EZ	T0	tube	2	t0 no drug	none	0
+1AbJT17	11	no_ab	T2	tube	1	no drug	none	0
+1AbJT18	11	no_ab	T2	tube	2	no drug	none	0
+1AbJT19	11	MIN	T2	tube	1	minocycline 0.03125	minocycline	0.03125
+1AbJT20	11	MIN	T2	tube	2	minocycline 0.03125	minocycline	0.03125
+1AbJT21	11	COL	T2	tube	1	colistin 1.25	colistin	1.25
+1AbJT22	11	COL	T2	tube	2	colistin 1.25	colistin	1.25
+1AbJT23	11	EZ	T0	tube	1	t0 no drug	none	0
+1AbJT24	11	EZ	T0	tube	2	t0 no drug	none	0
