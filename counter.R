@@ -1,5 +1,13 @@
 require('pacman');
 
+rejects <- c(
+	"nalidixic_acid_T2_2", 
+	"actinomycinD_T2_3", 
+	"colistin_T2_11", 
+	"minocycline_T2_11", 
+	"polymyxin_b_T2_1"
+	)
+
 p_load(
 	BiocManager,
 	tidyverse, 
@@ -68,14 +76,17 @@ data1$sample <- recode(
 	"AbJT11-A1T0" = "1AbJT23", 
 	"AbJT11-B1T0" = "1AbJT24")
 
-data_design <- fread(
+data.design <- fread(
 	"round3/combined_experimental_design.tsv",
 	na.strings = c("NA"))
 
 
 aba_key <- fread("aba_key.tsv")
 
-data.design <- data_design %>% mutate(condition = sample)
+data.design <- data.design %>% mutate(
+	condition = paste(drug, timing, batch, sep = "_"),
+	condition = gsub(" ", "_", condition)) %>%
+	filter(!condition %in% rejects)
 
 data <- rbind(data1, data2)
 
@@ -83,15 +94,14 @@ data <- rbind(data1, data2)
 aba_key <- fread("aba_key.tsv")
 
 
-setorder(data, sample)
-setorder(data_design, sample)
-
-
 # define the experimental design space to only take into consideration "tubes"
-data_design <- data_design[experiment == "tube"]
+data.design <- data.design[experiment == "tube"]
 
 # keep only the counts that are in the experimental design space
-data <- data[sample %in% data_design$sample]
+data <- data[sample %in% data.design$sample]
+
+setorder(data, sample)
+setorder(data.design, sample)
 
 data_grid <- data.table::dcast(
 	data, 
@@ -172,8 +182,8 @@ print(to_plot)
 data_grid_matrix <- data.matrix(data_grid[, -c("spacer")])
 row.names(data_grid_matrix) <- data_grid$spacer
 
-data_group <- factor(data_design[,  paste(drug,  timing, batch, sep = "_")],
-										 levels = unique(data_design[,  paste(drug,  timing, batch, sep = "_")]))
+data_group <- factor(data.design[,  paste(drug,  timing, batch, sep = "_")],
+										 levels = unique(data.design[,  paste(drug,  timing, batch, sep = "_")]))
 
 data_permut <-  model.matrix( ~ 0 + data_group)
 
@@ -181,7 +191,7 @@ colnames(data_permut) <- levels(data_group)
 rownames(data_permut) <- colnames(data_grid_matrix)
 
 data_permut_check <- melt(data.table(data_permut, keep.rownames = TRUE), id.vars = "rn")[value==1][, .(rn, variable)]
-data_permut_check <- data_permut_check[data_design, on = .(rn==sample)]
+data_permut_check <- data_permut_check[data.design, on = .(rn==sample)]
 
 
 data_y <- DGEList(counts = data_grid_matrix, 
@@ -204,7 +214,7 @@ plotQLDisp(data_fit)
 
 data_CPM <- cpm(data_y, prior.count = 1)
 
-colnames(data_CPM) <- factor(data_design[,  paste(drug, timing, batch, rep, sep = "_")])
+colnames(data_CPM) <- factor(data.design[,  paste(drug, timing, batch, rep, sep = "_")])
 
 ################################################################################
 # CPM Heatmap
@@ -375,10 +385,6 @@ median_melted_results <-
 
 ################################################################################
 
-median_melted_results <- curated_names[median_melted_results, on = .(AB19606 == locus_tag)]
-
-################################################################################
-
 setorder(median_melted_results, FDR)
 
 ################################################################################
@@ -499,7 +505,7 @@ median_melted_results %>%
 		aes(colour = Pathway, size = -log10(FDR))) + 
 	theme_ipsum_rc() + 
 	geom_label_repel(
-		data = . %>% filter(Pathway %like% "tRNA" | unique_name %like% "zip" | unique_name == "birA" | unique_name == "ligA" | unique_name %like% "pha" | unique_name == "glmS"), 
+		data = . %>% filter(Pathway %like% "tRNA" | unique_name %like% "zip" | unique_name %like% "pha" | unique_name == "glmS"), 
 		aes(label = gene_name_stylized), 
 		parse = TRUE) + 
 	scale_color_viridis(
