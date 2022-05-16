@@ -407,7 +407,9 @@ CPM_melted <- aba_bed[, .(locus_tag, gene_name)][CPM_melted, on = .(locus_tag)]
 CPM_melted[, condition := gsub("_[0-9]*$", "", sample)]
 
 ################################################################################
-
+melted_results <- curated_names %>% inner_join(melted_results, by = c("AB19606" = "locus_tag"))
+median_melted_results <- curated_names %>% inner_join(median_melted_results, by = c("AB19606" = "locus_tag"))
+################################################################################
 
 median_melted_results[, gene_name_stylized := paste0("italic('", unique_name, "')")]
 
@@ -432,15 +434,11 @@ LPS <- fread('LPS.tsv')
 NADH <- fread('NADH.tsv')
 GO0004812 <- fread('GO0004812.tsv') #Aminoacyl-tRNA synthetase, GO
 
-melted_results <- curated_names %>% inner_join(melted_results, by = c("AB19606" = "locus_tag"))
-median_melted_results <- curated_names %>% inner_join(median_melted_results, by = c("AB19606" = "locus_tag"))
-
 melted_results[AB030 %in% CL2682$AB030, Pathway := "Cell Wall/PG"]
 melted_results[AB030 %in% map03010$AB030, Pathway := "Ribosome"]
 melted_results[AB030 %in% LPS$AB030, Pathway := "LPS"]
 melted_results[AB030 %in% NADH$AB030, Pathway := "NADH"]
 melted_results[AB030 %in% GO0004812$AB030, Pathway := "tRNA Ligase"]
-melted_results[is.na(Pathway), Patway]
 
 
 median_melted_results[AB030 %in% CL2682$AB030, Pathway := "Cell Wall/PG"]
@@ -465,7 +463,7 @@ melted_results %>%
 	geom_point(
 		data = . %>% filter(!is.na(Pathway)), 
 		aes(colour = Pathway), 
-		size = 1.5) + 
+		size = 1) + 
 	geom_hline(yintercept = 0.01,
 						 linetype = "dashed",
 						 color = "red") +
@@ -476,7 +474,8 @@ melted_results %>%
 	theme_ipsum_rc() +
 	theme(legend.position = "bottom") + facet_wrap("condition") +
 	scale_color_viridis(
-		discrete = T, 
+		discrete = T,
+		alpha = 0.35,
 		na.value = "grey", 
 		direction = -1) +
 	labs(
@@ -499,23 +498,32 @@ median_melted_results %>%
 		colour = "red",
 		lty = "dashed") +
 	geom_point(
-		aes(colour = Pathway, size = -log10(FDR))) + 
+		data = . %>% filter(is.na(Pathway)), 
+		aes(fill = Pathway, size = -log10(FDR)),
+		shape = 21,
+		colour = "black",
+		alpha = 0.5) + 
 	geom_point(
 		data = . %>% filter(!is.na(Pathway)), 
-		aes(colour = Pathway, size = -log10(FDR))) + 
+		aes(fill = Pathway, size = -log10(FDR)),
+		shape = 21,
+		colour = "black") + 
 	theme_ipsum_rc() + 
 	geom_label_repel(
 		data = . %>% filter(Pathway %like% "tRNA" | unique_name %like% "zip" | unique_name %like% "pha" | unique_name == "glmS"), 
 		aes(label = gene_name_stylized), 
 		parse = TRUE) + 
-	scale_color_viridis(
-		discrete = T, 
+	scale_fill_viridis(
+		discrete = T,
+		alpha = 0.75,
 		na.value = "grey", 
 		direction = -1) +
 	labs(
 		title = bquote(bolditalic("Acinetobacter baumannii") ~ bold("Gene Sensitivity by Pathway")), 
 		subtitle = "Fitness effects beyond induction in Mupirocin",
 		parse = TRUE) +
-	guides(size = "none") -> p
+	guides(
+		size = "none",
+		fill = guide_legend(override.aes = list(size = 10))) -> p
 
 print(p)
