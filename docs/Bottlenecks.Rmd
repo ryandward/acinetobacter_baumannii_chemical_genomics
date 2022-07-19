@@ -12,7 +12,7 @@ p_load(data.table, viridis, tidyverse, hrbrthemes, statmod, tidyverse, scales, r
 
 # reads
 aba.counts <- fread(
-	"../round3/combinedstats.csv",
+	"../combined_stats_all.tsv.gz",
 	header = TRUE,
 	col.names = c("spacer", "count", "condition"))
 
@@ -24,7 +24,7 @@ aba.key <- fread("../aba_key.tsv")
 glimpse(aba.key)
 
 # experimental design
-aba.design <- fread("../round3/combined_experimental_design.csv")
+aba.design <- fread("../combined_experimental_design_all.tsv")
 
 glimpse(aba.design)
 
@@ -178,4 +178,57 @@ aba.botneck %>%
 		names_from = type, 
 		values_from = Nb) %>% 
 	paged_table
+```
+```{r, fig.width=10, fig.height=5}
+
+conditions.pass <- aba.botneck %>%
+	filter(type == "control" & Nb > 1000) %>% 
+	select(condition) %>% 
+	unique %>%
+	inner_join(aba.design) %>% 
+	group_by(verbose, batch) %>% 
+	tally %>% 
+	filter(n==2) %>%
+	inner_join(aba.design)
+
+conditions.pass %>% paged_table()
+
+aba.botneck.plot <- aba.botneck %>%
+	filter(condition %in% conditions.pass$condition) %>%
+	ggplot(aes(
+		x = Sample, 
+		y = Nb, 
+		fill = type)) +
+	geom_bar(
+		stat = "identity", 
+		position = position_dodge(),
+		colour = "black") +
+	theme_ipsum() + 
+	scale_fill_viridis(discrete = T, direction = -1, option = 'cividis') +
+	theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 1)) +
+	ggtitle("Population Complexity: Bottleneck Metric") +
+	scale_y_continuous(labels = label_number(scale_cut = cut_short_scale()))
+
+print(aba.botneck.plot)
+
+aba.botneck.plot <- aba.botneck %>%
+	filter(condition %in% conditions.pass$condition) %>%
+	ggplot(aes(
+		x = Sample, 
+		y = Nb, 
+		fill = type)) +
+	geom_bar(
+		stat = "identity", 
+		position = position_dodge(),
+		colour = "black") +
+	theme_ipsum() + 
+	scale_fill_viridis(discrete = T, direction = -1, option = 'cividis') +
+	theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 1)) +
+	ggtitle("Population Complexity: Bottleneck Metric") +
+	scale_y_continuous(
+					trans = "log10",
+					breaks = c(0, 10^seq(0,7)),
+					labels = label_number(scale_cut = cut_short_scale()))
+
+print(aba.botneck.plot)
 ```
